@@ -15,12 +15,16 @@ create table if not exists public.guia_lecturas(
   leido_el timestamptz not null default now(),
   primary key(novedad_id,usuario));
 
+-- Foto opcional, subida desde el panel
+alter table public.guia_novedades add column if not exists imagen text
+  check(imagen ~ '^https?://[^/ ]+/storage/v1/object/public/guia/[a-zA-Z0-9-]+[.]jpg$');
+
 alter table public.guia_novedades enable row level security;
 alter table public.guia_lecturas enable row level security;
 revoke all on public.guia_novedades,public.guia_lecturas from anon,authenticated;
 -- El texto enviado no se puede cambiar: así la lectura registrada corresponde a lo que se leyó.
 -- La fecha de lectura la pone el servidor.
-grant select, insert(clave,titulo,texto,ficha_id,emergente), update(activa) on public.guia_novedades to authenticated;
+grant select, insert(clave,titulo,texto,ficha_id,emergente,imagen), update(activa) on public.guia_novedades to authenticated;
 grant select, insert(novedad_id) on public.guia_lecturas to authenticated;
 
 drop policy if exists leer on public.guia_novedades;

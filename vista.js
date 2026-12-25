@@ -1,6 +1,9 @@
 // VISTA: lo que comparten la guía y el panel
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d)\.(\d{3})/g,'$1$2');
+// Texto con los enlaces https:// y www. listos para tocar
+const enlaza=s=>String(s??'').split(/((?:https?:\/\/|www\.)[^\s<>"]+)/i).map((p,i)=>{if(!(i%2))return esc(p);const f=p.match(/[.,;:!?)\]]+$/)?.[0]||'',u=p.slice(0,p.length-f.length);return`<a href="${esc(/^http/i.test(u)?u:'https://'+u)}" target="_blank" rel="noopener">${esc(u)}</a>${esc(f)}`}).join('');
+const fotoN=n=>n.imagen?`<button class="foto" data-i="${esc(ruta(n.imagen))}" aria-label="Ampliar la imagen de ${esc(n.titulo)}"><img data-s="${esc(ruta(n.imagen))}" alt="Imagen de la novedad"></button>`:'';
 const S={v:{}};let F={},C={};
 const indexar=()=>{F=Object.fromEntries(FICHAS.map(f=>[f.id,f]));C=Object.fromEntries(CODIGOS.map(c=>[c[0],c]))};indexar();
 const fecha=s=>new Date(s).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});

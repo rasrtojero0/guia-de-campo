@@ -1,5 +1,5 @@
 // Guarda la guía para usarla sin señal. Al cambiar archivos, subí el número de versión.
-const V='guia-v2',P='guia-imagenes-v2';
+const V='guia-v3',P='guia-imagenes-v2';
 const BASE=['./','index.html','estilos.css','config.js','supabase.js','datos.js','codigos.js','fichas.js','imagenes.js','calculos.js','vista.js','app.js','manifest.json','icono.svg','icono-192.png','iconos.js',...['mono','cocina','calef','agua','caldera','vent','gab','can','esp','doc'].map(c=>`imagenes-${c}.json`)];
 const esImg=u=>/\/(imagenes|laminas)-[^/]+\.json$/.test(u.pathname)||u.pathname.includes('/storage/v1/object/public/guia/');
 self.addEventListener('install',e=>e.waitUntil((async()=>{const a=await caches.open(V),b=await caches.open(P);await a.addAll(BASE.filter(x=>!/^imagenes-/.test(x)).map(x=>new Request(x,{cache:'reload'})));await Promise.allSettled(BASE.filter(x=>/^imagenes-/.test(x)).map(async x=>await b.match(x)||b.add(x)));await self.skipWaiting()})()));
