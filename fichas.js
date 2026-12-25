@@ -205,7 +205,7 @@ b:[["En sala de máquinas",["Ventilación superior: 500 cm² como mínimo","Vent
 calc:"motor",cod:["3951"],img:[["p71","Sala de máquinas"],["p72","Distancias en planta"],["p73","Tren de válvulas"]],s:[69,70,71,72,73,74]},
 {id:"defectos",c:"doc",t:"Defecto principal o secundario (NAG 226)",k:"clausura cepo faja plazo 90 dias corte riesgo",
 r:"Principal: se clausura el artefacto en el momento. Secundario: 90 días corridos para corregir.",
-b:[["Principal",["Riesgo inminente para ocupantes o terceros","Clausura con cepo o faja de seguridad numerada"]],["Secundario",["Sin riesgo inminente","Si no se corrige en 90 días corridos, corte de servicio"]]],ir:["defectos","Ver la lista de defectos"],img:[["p112","Clausura con faja y cepo"]],s:[110,111,112,113]},
+b:[["Principal",["Riesgo inminente para ocupantes o terceros","Faja de clausura (en caso de clausura total, cepo)"]],["Secundario",["Sin riesgo inminente","Formulario 1022, con plazo de 90 días","Si no se corrige en 90 días corridos, corte de servicio"]]],ir:["defectos","Ver la lista de defectos"],img:[["p112","Clausura con faja y cepo"]],s:[110,111,112,113]},
 {id:"comunicaciones",c:"doc",t:"Obras nuevas: qué comunicar",k:"ot 26 29 27 30 hermeticidad vereda medidor pic tasa servicio naturgy",
 r:"Depende de la tarea y del resultado. Elegí los dos y te muestra los ítems obligatorios.",
 b:[["Criterios que más se confunden",["Colocación de medidor: sin nota en la PIC, a cargo de Naturgy","Reparación de vereda: sin nota en la PIC, a cargo del cliente","Tasa de servicio: en varias inspecciones en la misma dirección, la primera es “se realizó servicio nuevo” y las demás “no corresponde tasa”","Hermeticidad: se usa 20 mbar. La opción de 200 mbar no se utiliza"]]],
