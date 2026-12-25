@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel de la guía de campo</title>
+<meta name="claude:search" content="Panel de administración de la guía de campo para inspectores de gas: editor de fichas y códigos de rechazo, respuesta de consultas y habilitación de usuarios.">
+<meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css"><link rel="icon" href="icono.svg">
+<style>
+header .w{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:center;padding-block:14px 6px}header h1{font-size:28px}header .enl{color:#fff}
+.top .w{display:block!important;padding-bottom:0!important}.top{padding-top:0}nav button{flex:none;color:#fff;background:none;border:0;border-bottom:4px solid transparent;font-weight:600;padding:11px 14px;min-height:44px}nav button:first-child{padding-left:0}nav button[aria-current]{border-color:#ff8a1f}
+.w{max-width:1240px}.barra{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.barra input,.barra select{min-height:46px;border:1px solid var(--dim);border-radius:8px;background:var(--bg);padding:0 12px;flex:1 1 200px}
+.it{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px solid var(--linea);padding:10px 0}.it>div{flex:1 1 260px}.it .bt{min-height:44px}.ed{display:grid;gap:30px}.ed form>h3{margin-top:24px}
+.blo{background:var(--suave);border-radius:10px;padding:4px 14px 12px;margin-top:12px}.img{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;margin-top:10px}.img img{width:96px;height:72px;object-fit:contain;background:#fff;border-radius:6px}
+.pre{border:1px solid var(--linea);border-radius:10px;padding:16px;align-self:start}.pre>.volver{display:none}.chk{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px}.chk input{width:22px;height:22px}
+.pie{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--linea);padding:10px 0;z-index:3}.tag{font-size:15px;color:var(--dim)}#pr{width:min(460px,92vw);padding:20px}#pr .fila{display:flex;padding:0;justify-content:flex-start}
+@media(min-width:1000px){.ed{grid-template-columns:1.15fr 1fr}.pre{position:sticky;top:70px;max-height:calc(100vh - 150px);overflow:auto}.pre .ficha.f{grid-template-columns:1fr}}
+</style></head><body>
+<div class="demo" id="demo" hidden>Modo demostración: los cambios quedan solo en este navegador. <a href="index.html">Ver la guía</a></div>
+<header><div class="w"><h1>Panel de la guía</h1><span id="quien"></span></div></header>
+<div class="top"><div class="w"><nav id="nav" aria-label="Secciones" hidden><button data-tab="fichas">Fichas</button><button data-tab="consultas">Consultas</button><button data-tab="codigos">Códigos</button><button data-tab="usuarios">Usuarios</button></nav></div></div>
+<main class="w" id="m"><p class="nota">Cargando…</p></main>
+<dialog id="dlg" aria-label="Imagen ampliada"><div class="z"><img id="di" alt=""></div><div><button class="bt" id="dz">Ampliar</button><button class="bt" id="dc">Cerrar</button></div></dialog>
+<dialog id="pr"><p id="prt"></p><div class="fila"><button class="bt" id="prs">Confirmar</button><button class="bt" id="prn">Cancelar</button></div></dialog>
+<script src="config.js"></script><script src="supabase.js"></script><script src="datos.js"></script><script src="codigos.js"></script><script src="fichas.js"></script><script src="imagenes.js"></script><script src="calculos.js"></script><script src="vista.js"></script><script src="admin.js"></script>
+</body></html>
