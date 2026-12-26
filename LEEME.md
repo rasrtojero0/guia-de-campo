@@ -2,7 +2,7 @@
 
 ## 1. Supabase
 1. Creá un proyecto **nuevo** (no uses el de histórico, así los usuarios no se mezclan).
-2. SQL Editor: pegá y ejecutá `base-de-datos.sql`, una sola vez, y después `novedades.sql`.
+2. SQL Editor: pegá y ejecutá `base-de-datos.sql`, una sola vez, después `novedades.sql` y por último `metricas.sql`.
 3. Authentication > Sign In / Providers > Email: desactivá **Confirm email**. El control de acceso lo hacés vos, habilitando a cada usuario.
 4. Copiá la URL del proyecto y la clave **pública** (publishable o anon) en `config.js`. Nunca la secreta (secret o service_role).
 
@@ -23,6 +23,7 @@ Los archivos `.sql` y este instructivo no hace falta subirlos.
 - Inspectores: crean su usuario en la guía. Vos los habilitás en **Usuarios**.
 - Edición: lo que guardás en el panel se ve en la guía, sin tocar GitHub.
 - **Novedades:** el supervisor envía el mensaje desde el panel y ve quién lo leyó y cuándo. El aviso aparece al abrir la guía con el usuario ingresado; no es una notificación del teléfono.
+- **Métricas:** al responder una consulta elegís tema y motivo. Con eso se arma la solapa y los informes en PDF y Excel, sin nombres de inspectores.
 - Las calculadoras, las categorías y la lista de defectos NAG 226 se cambian en los archivos, no en el panel.
 - Si cambiás archivos en GitHub, subí el número de `V` en `sw.js`.
 

@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),norm=s
 const enlaza=s=>String(s??'').split(/((?:https?:\/\/|www\.)[^\s<>"]+)/i).map((p,i)=>{if(!(i%2))return esc(p);const f=p.match(/[.,;:!?)\]]+$/)?.[0]||'',u=p.slice(0,p.length-f.length);return`<a href="${esc(/^http/i.test(u)?u:'https://'+u)}" target="_blank" rel="noopener">${esc(u)}</a>${esc(f)}`}).join('');
 const fotoN=n=>n.imagen?`<button class="foto" data-i="${esc(ruta(n.imagen))}" aria-label="Ampliar la imagen de ${esc(n.titulo)}"><img data-s="${esc(ruta(n.imagen))}" alt="Imagen de la novedad"></button>`:'';
 const S={v:{}};let F={},C={};
-const indexar=()=>{F=Object.fromEntries(FICHAS.map(f=>[f.id,f]));C=Object.fromEntries(CODIGOS.map(c=>[c[0],c]))};indexar();
+let idx=null;const indexar=()=>{idx=null;F=Object.fromEntries(FICHAS.map(f=>[f.id,f]));C=Object.fromEntries(CODIGOS.map(c=>[c[0],c]))};indexar();
 const fecha=s=>new Date(s).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 const lista=fs=>`<ul class="lista">${fs.map(f=>`<li><a href="#${f.id}"><b>${esc(f.t)}</b><span>${esc(f.r)}</span></a></li>`).join('')}</ul>`;
 const cods=a=>a.map(c=>`<div class="cod"><b>${c[0]}</b><span>${esc(c[1])}</span></div>`).join('');
@@ -36,3 +36,13 @@ try{if(t=='recuperar'){await DB.recuperar($('fae').value.trim());m.className='ok
 else{if(t=='entrar')await DB.entrar($('fae').value.trim(),$('fap').value);if(t=='clave')await DB.nuevaClave($('fap').value);
 if(t=='crear'){const r=await DB.registrar($('fan').value.trim(),$('fae').value.trim(),$('fap').value);if(!r.session){m.className='ok';m.textContent='Usuario creado. Revisá tu correo para confirmarlo y después ingresá.';b.disabled=false;return}}
 alListo();return}}catch(x){m.textContent=x.message}b.disabled=false})};
+
+// BUSCADOR: lo usan la guía y las métricas
+const SIN={estufa:'calefactor',termo:'termotanque',manguera:'flexible',nicho:'gabinete',caño:'cañeria',rejillas:'rejilla',tapon:'taponada',tiraje:'tiro',humo:'fumigeno',generador:'motor',pileton:'pileta',te:'t'};
+const NADA=new Set('de la el los las un una en con para que a y o del al se por es cuanto cuanta donde como lleva va puede poner'.split(' '));
+const raiz=w=>w.length>4?w.replace(/(es|s)$/,''):w;
+const tok=s=>norm(s).split(/[^a-z0-9ñ,/]+/).filter(w=>w&&!NADA.has(w)).map(w=>[raiz(w),SIN[w]&&norm(SIN[w])].filter(Boolean));
+function coincidencias(s){const T=tok(s);if(!T.length)return{fs:[],ks:[],cs:[],n:0};const tiene=(x,a)=>a.some(w=>x.includes(w));
+ idx??=FICHAS.map(f=>({f,t:norm(f.t+' '+(f.k||'')),x:norm([f.r,...f.b.flat(3),...(f.no||[])].join(' '))}));
+ const fs=idx.map(o=>{let p=0;for(const a of T){const h=tiene(o.t,a)?4:tiene(o.x,a)?1:0;if(!h)return null;p+=h;if(tiene(norm(o.f.t),a))p+=4}return{f:o.f,p}}).filter(Boolean).sort((a,b)=>b.p-a.p).map(x=>x.f);
+ const ks=Object.keys(CALC).filter(k=>T.every(a=>tiene(norm(CALC[k].t+' '+CALC[k].k),a))),cs=CODIGOS.filter(c=>T.every(a=>tiene(norm(c.join(' ')),a)));return{fs,ks,cs,n:fs.length+ks.length+cs.length}}

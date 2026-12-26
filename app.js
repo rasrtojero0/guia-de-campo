@@ -1,10 +1,6 @@
 {
-const m=$('m'),q=$('q');let yo=null,cargando=true,mias=[],errC='',idx,grupos,ctx=null,modo='entrar',hecho='';
-const SIN={estufa:'calefactor',termo:'termotanque',manguera:'flexible',nicho:'gabinete',caño:'cañeria',rejillas:'rejilla',tapon:'taponada',tiraje:'tiro',humo:'fumigeno',generador:'motor',pileton:'pileta',te:'t'};
-const NADA=new Set('de la el los las un una en con para que a y o del al se por es cuanto cuanta donde como lleva va puede poner'.split(' '));
-const raiz=w=>w.length>4?w.replace(/(es|s)$/,''):w;
-const reindex=()=>{indexar();idx=FICHAS.map(f=>({f,t:norm(f.t+' '+(f.k||'')),x:norm([f.r,...f.b.flat(3),...(f.no||[])].join(' '))}));grupos=[...new Set(CODIGOS.map(c=>c[2]))]};
-const tok=s=>norm(s).split(/[^a-z0-9ñ,/]+/).filter(w=>w&&!NADA.has(w)).map(w=>[raiz(w),SIN[w]&&norm(SIN[w])].filter(Boolean));
+const m=$('m'),q=$('q');let yo=null,cargando=true,mias=[],errC='',grupos,ctx=null,modo='entrar',hecho='';
+const reindex=()=>{indexar();grupos=[...new Set(CODIGOS.map(c=>c[2]))]};
 const volver='<a class="volver" href="#inicio">← Inicio</a>';
 // Novedades: las que faltan leer y las lecturas que esperan señal
 let nov=[],errN='';const despues=new Set,colaL=()=>DB.lee('guia-leidas',[]).filter(x=>x.de==yo?.id);
@@ -35,12 +31,13 @@ const cola=()=>DB.lee('guia-cola',[]).filter(c=>c.de==yo?.id);
 async function vaciar(){for(const c of cola()){hecho='Se envió la consulta guardada.';const{de,...d}=c;try{await DB.enviar(d)}catch(e){hecho='';if(e.red){hecho='Sin señal. Quedó guardada para enviar después.';return}errC='No se pudo enviar una consulta guardada: '+e.message;return}DB.graba('guia-cola',DB.lee('guia-cola',[]).filter(x=>x.clave!=c.clave))}}
 let vuelta=0;async function cuenta(){const n=++vuelta;errC='';try{const s=await DB.sesion();yo=s;await traeN();if(yo?.activo){if(!DB.demo)await vaciar();mias=await DB.misConsultas()}else mias=[]}catch(e){errC=e.message}if(n!=vuelta)return;cargando=false;aviso();emerge();if(!priv()||q.value)return;if($('fc')&&yo?.activo&&$('fc').dataset.u==yo.id){$('mc').innerHTML=listaC();$('cm').className='ok';$('cm').textContent=hecho;if(!S.v.ct){$('ct').value='';if(!ctx)$('cx')?.remove()}$('fc').querySelector('.bt').disabled=false}else pinta(0)}
 function aviso(){const k=nov.filter(falta).length;$('nn').textContent=k?`Novedades (${k})`:'Novedades';const v=DB.lee('guia-vistas',[]),n=mias.filter(c=>c.estado=='respondida'&&!v.includes(c.id)).length;$('nc').textContent=n&&location.hash!='#consultas'?`Consultas (${n})`:'Consultas';if(location.hash=='#consultas'&&n)DB.graba('guia-vistas',mias.filter(c=>c.estado=='respondida').map(c=>c.id))}
-function buscar(s){const T=tok(s);if(!T.length)return V.inicio();const tiene=(x,a)=>a.some(w=>x.includes(w));
- const fs=idx.map(o=>{let p=0;for(const a of T){const h=tiene(o.t,a)?4:tiene(o.x,a)?1:0;if(!h)return null;p+=h;if(tiene(norm(o.f.t),a))p+=4}return{f:o.f,p}}).filter(Boolean).sort((a,b)=>b.p-a.p).map(x=>x.f);
- const ks=Object.keys(CALC).filter(k=>T.every(a=>tiene(norm(CALC[k].t+' '+CALC[k].k),a))),cs=CODIGOS.filter(c=>T.every(a=>tiene(norm(c.join(' ')),a)));
- const n=fs.length+ks.length+cs.length,solo=/^\d{2,4}$/.test(s.trim()),bc=cs.length?`<section><h2>Códigos</h2><div style="margin-top:10px">${cods(cs)}</div></section>`:'';
- return`<p class="nota" style="margin:0 0 16px" role="status">${n?`${n} ${n==1?'resultado':'resultados'}`:`No hay resultados para “${esc(s)}”. Probá con una sola palabra.`}</p>${solo?bc:''}${fs.length?`<section><h2>Fichas</h2>${lista(fs)}</section>`:''}${ks.length?`<section><h2>Calculadoras</h2><div class="fila">${ks.map(k=>`<a class="bt" href="#calc-${k}">${CALC[k].t}</a>`).join('')}</div></section>`:''}${solo?'':bc}
+function buscar(s){if(!tok(s).length)return V.inicio();const{fs,ks,cs,n}=coincidencias(s);
+ const solo=/^\d{2,4}$/.test(s.trim()),bc=cs.length?`<section><h2>Códigos</h2><div style="margin-top:10px">${cods(cs)}</div></section>`:'';
+ return`<p class="nota" style="margin:0 0 16px" role="status">${n?`${n} ${n==1?'resultado':'resultados'}`:`No hay resultados para “${esc(s)}”. Probá con una sola palabra. Lo que no se encuentra queda anotado, sin tu nombre, para mejorar la guía.`}</p>${solo?bc:''}${fs.length?`<section><h2>Fichas</h2>${lista(fs)}</section>`:''}${ks.length?`<section><h2>Calculadoras</h2><div class="fila">${ks.map(k=>`<a class="bt" href="#calc-${k}">${CALC[k].t}</a>`).join('')}</div></section>`:''}${solo?'':bc}
 <section><h3>¿No está lo que buscás?</h3><div class="fila"><button class="bt b2" data-cons="">Consultar al supervisor</button></div></section>`}
+// Anota lo que no se encontró, sin identificar a nadie
+let tb;const anotadas=new Set,anota=s=>{const t=s.trim().toLowerCase();if(t.length<3||anotadas.has(t)||!tok(t).length||coincidencias(t).n)return;anotadas.add(t);DB.graba('guia-buscado',[...DB.lee('guia-buscado',[]),t].slice(-30));vaciaB()};
+let vb=false;async function vaciaB(){if(vb)return;vb=true;try{let c;while((c=DB.lee('guia-buscado',[])).length){await DB.anotaBusqueda(c[0]);if(!DB.graba('guia-buscado',DB.lee('guia-buscado',[]).slice(1)))break}}catch(e){if(!e.red)DB.graba('guia-buscado',[])}vb=false}
 function pinta(sube=1){const h=location.hash.slice(1)||'inicio',s=q.value.trim();$('qx').hidden=!s;let nav=h,ir='';aviso();
  if(s){m.innerHTML=buscar(s);nav=''}else if(h.startsWith('cat-')&&CATS.some(c=>c[0]==h.slice(4))){const c=CATS.find(c=>c[0]==h.slice(4));m.innerHTML=volver+`<h2>${c[1]}</h2>`+lista(FICHAS.filter(f=>f.c==c[0]));nav='inicio'}
  else if(h.startsWith('calc-')&&CALC[h.slice(5)]){m.innerHTML='<a class="volver" href="#calculadoras">← Calculadoras</a>'+calc(h.slice(5));nav='calculadoras'}
@@ -48,11 +45,11 @@ function pinta(sube=1){const h=location.hash.slice(1)||'inicio',s=q.value.trim()
  else if(V[h])m.innerHTML=V[h]();else if(F[h]){m.innerHTML=ficha(F[h])+`<section><h3>¿Te quedó una duda?</h3><div class="fila"><button class="bt b2" data-cons="${esc(h)}">Consultar al supervisor</button></div></section>`;nav='inicio'}else{m.innerHTML=V.inicio();nav='inicio'}
  $('cab').hidden=!!s||h!='inicio';document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  cargar(m);m.querySelectorAll('form.calc').forEach(correr);if(ir&&$(ir))$(ir).scrollIntoView();else if(sube)scrollTo(0,0)}
-q.addEventListener('input',()=>pinta());$('qx').onclick=()=>{q.value='';pinta();q.focus()};
+q.addEventListener('input',()=>{pinta();clearTimeout(tb);const t=q.value;tb=setTimeout(()=>{if(q.value==t&&t.trim())anota(t)},3000)});$('qx').onclick=()=>{q.value='';pinta();q.focus()};
 addEventListener('hashchange',()=>{q.value='';pinta();if(priv())cuenta();else emerge()});
 document.addEventListener('click',async e=>{const a=e.target.closest('a[href^="#"]');if(a&&a.hash==location.hash&&q.value){q.value='';pinta()}
  const c=e.target.closest('[data-cons]'),id=e.target.id;
- if(c){ctx=F[c.dataset.cons]||null;if(!ctx&&q.value.trim())S.v.ct=`Busqué “${q.value.trim()}” y no encontré la respuesta. `;if(location.hash=='#consultas'){q.value='';pinta()}else location.hash='consultas'}
+ if(c){if(q.value.trim())anota(q.value);ctx=F[c.dataset.cons]||null;if(!ctx&&q.value.trim())S.v.ct=`Busqué “${q.value.trim()}” y no encontré la respuesta. `;if(location.hash=='#consultas'){q.value='';pinta()}else location.hash='consultas'}
  if(id=='sinctx'){ctx=null;pinta(0)}
  if(id=='salir'){await DB.salir();yo=null;mias=[];nov=[];modo='entrar';pinta(0)}
  const l=e.target.closest('[data-leer]');if(l){l.disabled=true;try{await leer(l.dataset.leer);pinta(0)}catch(x){l.disabled=false;errN=x.message;pinta(0)}}
@@ -70,7 +67,7 @@ const K='guia-contenido'+(DB.demo?'-demo':'');usa(DB.lee(K,null));
 const trae=()=>DB.contenido().then(d=>{if(!d.fichas&&!d.codigos)return;const j=JSON.stringify(d);if(j==JSON.stringify(DB.lee(K,null)))return;DB.graba(K,d);usa(d);if(!document.activeElement?.matches('input:not(#q),textarea,select')&&!priv())pinta(0)}).catch(()=>{});
 self.claude?.hot?.snapshot?.(()=>({v:S.v,q:q.value}));
 const ini=d=>{Object.assign(S.v,d?.v||{});q.value=d?.q||'';pinta(0);trae();cuenta()};self.claude?.hot?.ready?self.claude.hot.ready(ini):ini();
-addEventListener('online',()=>{trae();cuenta()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){trae();if(!yo||!S.v.ct)cuenta()}});
+addEventListener('online',()=>{trae();cuenta();vaciaB()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){trae();if(!yo||!S.v.ct)cuenta()}});
 $('nvs').onclick=async()=>{const b=$('nvs');b.disabled=true;try{await leer($('nv').dataset.id);$('nv').close()}catch(x){$('nvm').textContent=x.message}b.disabled=false};
 $('nvd').onclick=()=>$('nv').close();$('nve').onclick=e=>{if(e.target.closest('a'))$('nv').close()};
 $('nv').addEventListener('close',()=>{despues.add(+$('nv').dataset.id);if(location.hash=='#novedades')pinta(0);setTimeout(emerge,250)});
